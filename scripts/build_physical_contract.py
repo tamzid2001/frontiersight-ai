@@ -21,6 +21,7 @@ def build(spec):
     for key in ('baseline','counterfactual'):comparison['properties'][key]={'$ref':'#/components/schemas/SimulationResult3D'}
     spec['components']['schemas']['SimulationComparison3D']=comparison
     response_schemas={'simulate_scene_3d':{'$ref':'#/components/schemas/SimulationResult3D'},'simulate_counterfactual_3d':{'$ref':'#/components/schemas/SimulationComparison3D'}}
+    response_schemas['review_motion_3d']=OUTPUT_SCHEMAS['review_motion_3d']
     for route,name in ROUTES.items():
         spec['paths'][route]={'post':{'operationId':name,'summary':DESCRIPTIONS[name],
             'requestBody':{'required':True,'content':{'application/json':{'schema':SCHEMAS[name]}}},

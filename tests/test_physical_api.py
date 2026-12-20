@@ -108,3 +108,21 @@ def test_every_openapi_security_requirement_names_a_real_scheme():
                 assert set(requirement)<=names
     assert spec['paths']['/api/v1/physics/propose']['post']['security']==[{'ClerkSession':[]},{'FrontierAgentKey':[]}]
     assert spec['paths']['/api/v1/profile/sync']['post']['security']==[{'ClerkSession':[]}]
+
+def test_motion_review_contract(http_server):
+    from engine.flightlog import archive,report
+    from engine import world3d,world3d_schema
+    arg={"scene":flying(),"object_id":"flying-vehicle"}
+    url=http_server+"/api/v2/evidence/motion"
+    def send(args):
+        with urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(args).encode(),headers={"Content-Type":"application/json"})) as response:
+            return json.load(response)
+    result=send(arg)
+    tool=mcp.call_tool("review_motion_3d",arg)
+    assert json.loads(tool["content"][0]["text"])==result==report.review(archive.index(world3d.simulate(arg["scene"])),arg["object_id"])
+    world3d_schema.validate(physical.OUTPUT_SCHEMAS["review_motion_3d"],result)
+    assert any("speed_limit" in c["label"] for c in result["cues"])
+    for invalid in [dict(arg,object_id="missing"),dict(arg,hardware=True)]:
+        with pytest.raises(urllib.error.HTTPError) as failure:
+            send(invalid)
+        assert failure.value.code==400

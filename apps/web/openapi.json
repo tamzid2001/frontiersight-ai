@@ -7876,6 +7876,661 @@
           }
         }
       }
+    },
+    "/api/v2/evidence/motion": {
+      "post": {
+        "operationId": "review_motion_3d",
+        "summary": "Review simulated motion with frame-linked activity, joint contribution and first event cues. Simulation only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scene": {
+                    "type": "object",
+                    "properties": {
+                      "schema_version": {
+                        "const": "2.0"
+                      },
+                      "coordinate_frame": {
+                        "const": "world_enu"
+                      },
+                      "units": {
+                        "const": "SI"
+                      },
+                      "source_time_s": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1000000000000.0
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "calibration": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "enum": [
+                              "ASSUMPTION_3D",
+                              "CALIBRATED_METRIC_3D",
+                              "ESTIMATED_3D"
+                            ]
+                          },
+                          "method": {
+                            "enum": [
+                              "simulation",
+                              "declared_scale",
+                              "depth_sensor",
+                              "stereo",
+                              "surveyed_geometry"
+                            ]
+                          },
+                          "evidence_id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "uncertainty_m": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "assumptions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "maxItems": 24
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "method",
+                          "uncertainty_m",
+                          "assumptions"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "duration_s": {
+                        "type": "number",
+                        "minimum": 0.01,
+                        "maximum": 30
+                      },
+                      "step_s": {
+                        "type": "number",
+                        "minimum": 0.01,
+                        "maximum": 0.25
+                      },
+                      "objects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "pose": {
+                              "type": "object",
+                              "properties": {
+                                "position_m": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": -10000,
+                                    "maximum": 10000
+                                  },
+                                  "minItems": 3,
+                                  "maxItems": 3
+                                },
+                                "orientation_wxyz": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": -1,
+                                    "maximum": 1
+                                  },
+                                  "minItems": 4,
+                                  "maxItems": 4
+                                }
+                              },
+                              "required": [
+                                "position_m"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "velocity_mps": {
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -200,
+                                "maximum": 200
+                              },
+                              "minItems": 3,
+                              "maxItems": 3
+                            },
+                            "acceleration_mps2": {
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -100,
+                                "maximum": 100
+                              },
+                              "minItems": 3,
+                              "maxItems": 3
+                            },
+                            "angular_velocity_radps": {
+                              "type": "array",
+                              "items": {
+                                "type": "number",
+                                "minimum": -20,
+                                "maximum": 20
+                              },
+                              "minItems": 3,
+                              "maxItems": 3
+                            },
+                            "geometry": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "const": "sphere"
+                                    },
+                                    "radius_m": {
+                                      "type": "number",
+                                      "minimum": 0.001,
+                                      "maximum": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "radius_m"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "const": "box"
+                                    },
+                                    "half_extents_m": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "number",
+                                        "minimum": 0.001,
+                                        "maximum": 100
+                                      },
+                                      "minItems": 3,
+                                      "maxItems": 3
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "half_extents_m"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "const": "capsule"
+                                    },
+                                    "radius_m": {
+                                      "type": "number",
+                                      "minimum": 0.001,
+                                      "maximum": 100
+                                    },
+                                    "half_length_m": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 100
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "radius_m",
+                                    "half_length_m"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "physics": {
+                              "type": "object",
+                              "properties": {
+                                "schema_version": {
+                                  "const": "2.0"
+                                },
+                                "motion_model": {
+                                  "enum": [
+                                    "static",
+                                    "constant_acceleration",
+                                    "ground",
+                                    "ballistic",
+                                    "ground_air_hybrid",
+                                    "prismatic"
+                                  ]
+                                },
+                                "mass_kg": {
+                                  "type": "number",
+                                  "minimum": 0.001,
+                                  "maximum": 1000000.0
+                                },
+                                "inertia_kg_m2": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": 1e-06,
+                                    "maximum": 100000000.0
+                                  },
+                                  "minItems": 3,
+                                  "maxItems": 3
+                                },
+                                "max_horizontal_speed_mps": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 200
+                                },
+                                "max_vertical_speed_mps": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "max_acceleration_mps2": {
+                                  "type": "number",
+                                  "minimum": 0.001,
+                                  "maximum": 100
+                                },
+                                "max_angular_speed_radps": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 20
+                                },
+                                "gravity_mps2": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "linear_drag_per_s": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 10
+                                },
+                                "thrust_n": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number",
+                                    "minimum": -100000000.0,
+                                    "maximum": 100000000.0
+                                  },
+                                  "minItems": 3,
+                                  "maxItems": 3
+                                },
+                                "max_payload_kg": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1000000.0
+                                },
+                                "elevated_above_m": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "elevated_speed_limit_mps": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "hypothetical": {
+                                  "type": "boolean"
+                                },
+                                "assumptions": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  },
+                                  "maxItems": 24
+                                }
+                              },
+                              "required": [
+                                "schema_version",
+                                "motion_model",
+                                "mass_kg",
+                                "max_horizontal_speed_mps",
+                                "max_vertical_speed_mps",
+                                "max_acceleration_mps2",
+                                "gravity_mps2",
+                                "assumptions"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "parent_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                            },
+                            "joint": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "const": "prismatic_z"
+                                },
+                                "start_s": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 30
+                                },
+                                "initial_m": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "target_m": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 100
+                                },
+                                "max_travel_m": {
+                                  "type": "number",
+                                  "minimum": 0.001,
+                                  "maximum": 100
+                                },
+                                "speed_mps": {
+                                  "type": "number",
+                                  "minimum": 0.001,
+                                  "maximum": 10
+                                },
+                                "acceleration_mps2": {
+                                  "type": "number",
+                                  "minimum": 0.001,
+                                  "maximum": 20
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "start_s",
+                                "initial_m",
+                                "target_m",
+                                "max_travel_m",
+                                "speed_mps",
+                                "acceleration_mps2"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "physics_provenance": {
+                              "enum": [
+                                "MODEL_DERIVED",
+                                "DETERMINISTIC",
+                                "FIXTURE",
+                                "ASSUMPTION"
+                              ]
+                            },
+                            "load_bearing_payload": {
+                              "type": "boolean"
+                            },
+                            "attachment": {
+                              "const": "rigid_assumption"
+                            },
+                            "provenance": {
+                              "enum": [
+                                "MODEL_DERIVED",
+                                "DETERMINISTIC",
+                                "FIXTURE",
+                                "ASSUMPTION",
+                                "HARDWARE_OBSERVATION"
+                              ]
+                            },
+                            "waypoints": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "t_s": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 30
+                                  },
+                                  "position_m": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "number",
+                                      "minimum": -10000,
+                                      "maximum": 10000
+                                    },
+                                    "minItems": 3,
+                                    "maxItems": 3
+                                  }
+                                },
+                                "required": [
+                                  "t_s",
+                                  "position_m"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "minItems": 2,
+                              "maxItems": 16
+                            },
+                            "uncertainty_radius_m": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "pose",
+                            "geometry",
+                            "physics",
+                            "provenance"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "minItems": 1,
+                        "maxItems": 16
+                      },
+                      "excluded_pairs": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        },
+                        "maxItems": 32
+                      },
+                      "assumptions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "maxItems": 24
+                      }
+                    },
+                    "required": [
+                      "schema_version",
+                      "coordinate_frame",
+                      "units",
+                      "name",
+                      "calibration",
+                      "duration_s",
+                      "step_s",
+                      "objects",
+                      "assumptions"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "object_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                  }
+                },
+                "required": [
+                  "scene",
+                  "object_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic result with explicit provenance and numerical methods",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "source_digest": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "object_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                    },
+                    "simulation_only": {
+                      "const": true
+                    },
+                    "travel_m": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000000.0
+                    },
+                    "rise_m": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000000000.0
+                    },
+                    "net_m": {
+                      "type": "number",
+                      "minimum": -1000000000.0,
+                      "maximum": 1000000000.0
+                    },
+                    "rotation_rad": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100000.0
+                    },
+                    "carrier_elevation_m": {
+                      "type": "number",
+                      "minimum": -1000000000.0,
+                      "maximum": 1000000000.0
+                    },
+                    "joints": {
+                      "type": "array",
+                      "maxItems": 16,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "joint": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                          },
+                          "elevation_m": {
+                            "type": "number",
+                            "minimum": -1000000000.0,
+                            "maximum": 1000000000.0
+                          }
+                        },
+                        "required": [
+                          "joint",
+                          "elevation_m"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "cues": {
+                      "type": "array",
+                      "maxItems": 1000,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 1500,
+                            "minLength": 1
+                          },
+                          "t_s": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 30
+                          },
+                          "frame": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 600
+                          },
+                          "sample_s": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 30
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "t_s",
+                          "frame",
+                          "sample_s"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "summary": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000000
+                    }
+                  },
+                  "required": [
+                    "source_digest",
+                    "object_id",
+                    "simulation_only",
+                    "travel_m",
+                    "rise_m",
+                    "net_m",
+                    "rotation_rad",
+                    "carrier_elevation_m",
+                    "joints",
+                    "cues",
+                    "summary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid schema, unsupported dynamics, calibration failure or compute budget"
+          },
+          "403": {
+            "description": "Origin denied"
+          },
+          "429": {
+            "description": "Per-instance request limit; no automatic retry"
+          }
+        }
+      }
     }
   },
   "components": {

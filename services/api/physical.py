@@ -1,12 +1,14 @@
 """One deterministic dispatcher shared by HTTP, MCP and offline edge replay."""
 from copy import deepcopy
 from engine import world3d, world3d_schema as s
+from engine.flightlog.contract import REVIEW
 from engine.demos3d import demonstration, upgrade_2d
 from engine.observations3d import estimate_track, pixel_to_world, sam_tracks, assumption_scene
 
 CHANGE=s.obj({'object_id':s.IDENTITY,'physics':s.PROFILE,'joint':s.JOINT,'pose':s.POSE,
               'velocity_mps':s.vec(-200,200),'acceleration_mps2':s.vec(-100,100),'waypoints':s.BODY['properties']['waypoints'],'geometry':s.GEOMETRY,'angular_velocity_radps':s.vec(-20,20)},['object_id'])
 SCHEMAS={
+    'review_motion_3d':s.obj({'scene':s.SCENE,'object_id':s.IDENTITY},['scene','object_id']),
     'closest_approach_3d':s.obj({'position_a':s.vec(),'velocity_a':s.vec(-200,200),'radius_a':s.num(0,100),'position_b':s.vec(),'velocity_b':s.vec(-200,200),'radius_b':s.num(0,100),'horizon_s':s.num(.001,30)},['position_a','velocity_a','radius_a','position_b','velocity_b','radius_b','horizon_s']),
     'tracks_to_assumed_scene_3d':s.obj({'tracks':{'type':'array','items':{'type':'object'},'minItems':1,'maxItems':16},'metres_per_pixel':s.num(.000001,100),'height_m':s.num(0,100),'radius_m':s.num(.001,20)},['tracks','metres_per_pixel']),
     'get_scene_3d':s.obj({'demo':{'enum':['warehouse','flying']}},['demo']),
@@ -25,6 +27,7 @@ SCHEMAS={
     'export_evidence_packet_3d':s.obj({'scene':s.SCENE},['scene']),
 }
 DESCRIPTIONS={
+    'review_motion_3d':'Review simulated motion with frame-linked activity, joint contribution and first event cues. Simulation only.',
     'closest_approach_3d':'Exact sphere separation, closest approach and time-to-contact under declared constant 3D velocities and horizon. No measured-depth claim.',
     'tracks_to_assumed_scene_3d':'Convert pixel tracks using explicit user scale, constant height and sphere-radius assumptions. Never claims measured depth; use aligned track timestamps.',
     'get_scene_3d':'Get a synthetic warehouse or hypothetical flight scene in canonical SI/ENU format; no hardware observation.',
@@ -39,6 +42,7 @@ DESCRIPTIONS={
     'export_evidence_packet_3d':'Export hash-bound scene, simulation and interpretation; hashes provide integrity, not measurement authenticity or a safety certificate.',
 }
 ROUTES={
+    '/api/v2/evidence/motion':'review_motion_3d',
     '/api/v2/geometry/closest-approach':'closest_approach_3d',
     '/api/v2/tracks/assumed-scene':'tracks_to_assumed_scene_3d',
     '/api/v2/scenes/demo':'get_scene_3d','/api/v2/scenes/prepare':'prepare_scene_3d',
@@ -49,7 +53,7 @@ ROUTES={
 }
 
 
-OUTPUT_SCHEMAS={'simulate_scene_3d':s.RESULT,'simulate_counterfactual_3d':s.obj({'schema_version':{'const':'2.0'},'baseline':s.RESULT,'counterfactual':s.RESULT,'changes':{'type':'array','items':CHANGE,'minItems':1,'maxItems':16},'interpretation':s.TEXT},['schema_version','baseline','counterfactual','changes','interpretation'])}
+OUTPUT_SCHEMAS={'review_motion_3d':REVIEW,'simulate_scene_3d':s.RESULT,'simulate_counterfactual_3d':s.obj({'schema_version':{'const':'2.0'},'baseline':s.RESULT,'counterfactual':s.RESULT,'changes':{'type':'array','items':CHANGE,'minItems':1,'maxItems':16},'interpretation':s.TEXT},['schema_version','baseline','counterfactual','changes','interpretation'])}
 
 def capabilities():
     return {'schema_version':'2.0','coordinate_frame':'world_enu','units':'SI','physical_actuation':False,
@@ -64,6 +68,11 @@ def capabilities():
 def _execute(name,request):
     if name not in SCHEMAS: raise ValueError('unknown physical intelligence operation')
     request=s.validate(SCHEMAS[name],request)
+    if name=='review_motion_3d':
+        from engine.flightlog import archive, report
+        scene=world3d.validate_scene(request['scene'])
+        if request['object_id'] not in {b['id'] for b in scene['objects']}: raise ValueError('unknown object')
+        return report.review(archive.index(world3d.simulate(scene)),request['object_id'])
     if name=='closest_approach_3d':
         from engine.geometry3d import closest_approach
         return closest_approach(**request)
