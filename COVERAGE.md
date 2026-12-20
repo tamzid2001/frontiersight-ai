@@ -1,4 +1,12 @@
-# Test coverage and verification — 0.38.0
+# Motion review verification · 2026-12-20
+
+- Python 3.12 with edge dependencies and local Firestore emulation passed 378 tests. The physical release scope measured **92.65% line**, **84.49% branch** and **1,425 of 1,425 changed executable lines** relative to `1de3f12`. The latter figure measures Python only. Raw reports are [Cobertura](coverage/physical-release-all.xml) and [LCOV](coverage/physical-release-all.lcov). Only the absolute source directory in XML was normalized.
+- The 30 browser core tests passed the configured Node coverage gates. The enterprise package passed 71 tests and its TypeScript build. Three local homepage Lighthouse runs scored 94, 100 and 100 for performance. Accessibility, best practices and SEO met the per-run targets. These scores describe the homepage.
+- The [loopback browser regression](tests/browser/motion-review.cjs) exercised keyboard jumps, sample velocity, download, mobile width, recomputation, comparisons and a delayed response following a reset. [Run instructions](docs/MOTION_REVIEW.md).
+- Two animation samples passed USD validation in text and binary form. The local USD tools also printed a duplicate Xform registration diagnostic. The glTF validator reported no errors or warnings. Empty animation nodes are intentional transform targets.
+- The verification used fixtures or emulators for providers and storage. It did not measure physical equipment, live model services, purchases or container deployment.
+
+# Historical verification — 0.38.0
 
 The release passed **246 Python tests** with the real local Firestore emulator,
 and **28 Node tests**. Twelve legacy SQLite test-fixture ResourceWarnings remain;

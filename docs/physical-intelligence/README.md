@@ -145,3 +145,7 @@ PYTHONPATH=. python scripts/benchmark_physical.py --runs 10 --out /tmp/benchmark
 ```
 
 See `VALIDATION.md`, `EDGE.md`, `REFERENCES.md` and the raw Cobertura artifact.
+
+## Review an emitted trajectory
+
+Use [Motion review](../MOTION_REVIEW.md) to inspect the contribution of parent motion and lifting, pause at a recorded event, or export a local exhibit. REST `POST /api/v2/evidence/motion` and MCP `review_motion_3d` accept the same scene and object ID.

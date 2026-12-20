@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Motion review
+
+- Review an object's path, lift contribution and first event cues from a browser, REST or MCP. Jump to recorded frames and save the summary.
+- Inspect and reproduce saved runs offline. Analyze nested motion, workcell visits, contact episodes and signal consistency. Compare interventions and evaluate staged goals.
+- Export simulation geometry and transforms, trajectory data, annotated charts and a local HTML exhibit. [Full capability list](docs/analysis/REQUIREMENTS.md).
+- Fix duplicate terminal samples and stale velocity readouts at exact frame times. Clear old comparison overlays on recompute.
+
 ## 2026-10-29 — bounded scene candidates and human proportions
 
 - Choose 1–8 parallel candidates, display one scene, and stop without automatic retries.

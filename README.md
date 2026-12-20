@@ -4,6 +4,11 @@
 
 **From video to verifiable physical-world intelligence.**
 
+### Review simulated motion
+
+Open [Physical Intelligence](https://frontiersight-ai.vercel.app/physical-intelligence), select **Payload** in the warehouse demo and choose **Review motion**. Jump to the lift or a first contact, compare an edited scene or save the result. Run `python -m engine.flightlog scene.json payload` locally for a scene or full run export. The [guide](docs/MOTION_REVIEW.md) includes setup, REST, MCP and a worked Python example. The [analysis index](docs/analysis/REQUIREMENTS.md) links the underlying calculations and tests. Simulation evidence does not establish physical safety.
+
+
 [![CI](https://github.com/tamzid2001/frontiersight-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/tamzid2001/frontiersight-ai/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/tamzid2001/frontiersight-ai/branch/main/graph/badge.svg)](https://codecov.io/gh/tamzid2001/frontiersight-ai)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)

@@ -1,0 +1,23 @@
+# Simulation evidence review
+
+## Preliminary investigation
+
+The v2 simulator emits ENU poses and signed separations. A browser user can compare edits, seek by clock or save a JSON run. Engineers using Python, REST or MCP have to infer the motion of an assembly and the quality of the trajectory from those rows. A contact list retains only the first occurrence of each pair and kind. Treating this as a complete contact history misses repeated visits. Reviewers also need to separate real constraints on the computed trajectory from assumptions about hardware.
+
+The starting point was main at `1de3f12`. Investigation covered the README, architecture and limits, schema, spatial algebra, v2 routes, browser, MCP and tests. The Python service shares a repository with an edge runtime, optional provider adapters and a separate TypeScript enterprise package. Workspaces can persist scenes. This addition reads simulation data, keeps calculations in memory and writes no workspace records. It never invokes a provider, actuator, billing service or database. Stakeholders are scene authors, reviewers of simulation evidence, integration developers and maintainers of the public contracts.
+
+Baseline local checks included 340 Python tests with Firestore emulation, server smoke, web core tests, the enterprise test and build and three Lighthouse runs. A 70 ms run with a 10 ms step reproduced a divide by zero. Floating-point ceiling had scheduled the final frame twice. Validation and execution now share a step count and the final frame uses the requested endpoint. A fractional last interval is still meaningful.
+
+## Requirements and controls
+
+The [trace matrix](REQUIREMENTS.md) gives one acceptance condition per independently callable capability. The review must preserve signal semantics, frame identity, time units, assumptions and ambiguity. Seek results use original indices. Reports must remain usable without a WebGL view. Performance constraints come from v2 (16 objects, 600 intervals and 50,000 pair intervals). Index once and reuse trajectories. Keep the public review bounded to one body plus its evidence. More expensive cross-trace analysis remains opt-in and local. Use no untrusted expressions, executable imports, URLs or remote assets in generated exhibits. Enforce the existing service access boundary. Recheck run identity before displaying asynchronous results. Inputs must remain unchanged. No operation certifies clearance, contact response or permission to operate machinery.
+
+## Batch design
+
+1. **Capture and motion.** Adapter `archive` validates the native result or extracts the active simulation from a saved envelope. Index by identity instead of array position. Separate a source digest comparison from deterministic replay. `odometry` uses emitted chords and shortest quaternion increments, including an explicit undefined outcome for degenerate axes. SI inputs and outputs, zero-based indices. A held body can rotate without translating.
+2. **Workcells.** `assemblies` follows parent pointers before computing joint travel, root-frame shape bounds and displacement contributions. `zones` splits chords at slab or grid crossings, then joins positive-duration intervals. `encounters` calls the native narrow phase with the recorded geometries and preserves its method. An unresolved bounding-box overlap cannot become a confirmed hit. Sweeps and snapshots stay separate.
+3. **Signal interpretation.** `signals` selects finite-difference, analytic or clipped free-body conventions using parentage and profile. `narrative` groups intervals by active motion and indexes events for nonvisual review. `comparisons` pairs only compatible clocks and identities, reports changes in time and relationship, and keeps causation out of the result.
+4. **Interchange.** `interchange` maps the recorded scene to animation, geometry, charts and measurement coordinates. Keep ENU with metres except for the documented glTF basis rotation. Only schema-validated IDs become prim names or plot text. Deliver generated data to the caller, who owns file storage.
+5. **Review.** `report` is a facade for local queries and the narrow public review. REST and MCP share the scene and identity contract. The browser asks for review explicitly, selects evidence by original frame and rejects stale responses. Limit browser output to facts from the current scene. The local exhibit embeds data and inert graphics with no remote callbacks.
+
+For field definitions, branching rules and sampling limitations see the [dictionary](DICTIONARY.md). [Models](MODELS.md) trace process, state and interaction boundaries. [User instructions](../MOTION_REVIEW.md) cover commands and interpreted results.
