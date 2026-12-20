@@ -328,6 +328,22 @@
  </aside><div class="pi-main"><div class="card pi-stage-card"><div class="pi-toolbar"><label>View<select id="pi-camera"><option>perspective</option><option>top</option><option>side</option><option>front</option></select></label><button id="pi-run" data-pi-request>Recompute</button><button id="pi-compare" data-pi-request>Compare to baseline</button></div><div id="pi-viewport" role="img" aria-label="3D simulated world; numerical data follows below"></div><div class="pi-timeline"><button id="pi-play">Play</button><label class="pi-range">Timeline<input id="pi-time" type="range" min="0" max="12" step="0.01" value="0"></label><output id="pi-clock">0.00 s</output><label>Playback<select id="pi-rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div><p id="pi-values"></p></div>
  <div id="pi-charts" class="pi-charts" aria-label="Selected component simulation charts"></div><p id="pi-status" role="status" aria-live="polite">Choose a demonstration. No camera or hardware is connected.</p>
  <div class="pi-toolbar"><button id="pi-reset-baseline">Use current scene as baseline</button><button id="pi-save" data-pi-request>Save to workspace</button><button id="pi-export">Export scene JSON</button><button id="pi-export-run" type="button" disabled>Download run evidence</button></div>
+ <section class="card pi-review" aria-labelledby="pi-review-heading">
+  <div class="pi-toolbar"><h3 id="pi-review-heading">Motion review</h3><button id="pi-review" type="button" data-pi-request>Review motion</button></div>
+  <p id="pi-review-status" role="status">Select a component to review its last computed run.</p>
+  <div id="pi-review-data" hidden>
+   <dl id="pi-review-metrics"></dl>
+   <p>Distances follow the sampled path. Each jump pauses at the nearest recorded frame. A possible contact remains uncertain.</p>
+   <div class="pi-table" role="region" aria-label="Motion cues" tabindex="0">
+    <table><caption>Movement and first events for the selected component and its attachments</caption>
+     <thead><tr><th scope="col">Cue</th><th scope="col">Time (s)</th><th scope="col">Jump to</th></tr></thead>
+     <tbody id="pi-review-rows"></tbody>
+    </table>
+   </div>
+   <details><summary>Read the motion summary</summary><p id="pi-review-summary"></p></details>
+   <button id="pi-review-save" type="button">Download motion review</button>
+  </div>
+ </section>
  <div class="card"><h3>Contact evidence</h3><p>Solid objects show the current simulation. Green wireframes show the baseline. Possible contacts are conservative bounds, not confirmed impacts.</p><ul id="pi-events"></ul><h3>Declared constraints</h3><pre id="pi-constraints"></pre><details><summary>Pair clearance values</summary><div class="pi-table"><table><thead><tr><th>Components</th><th>Clearance</th><th>Time</th><th>Method</th></tr></thead><tbody id="pi-clearance"></tbody></table></div></details></div>
  <details class="card"><summary>Canonical scene · same data for REST, MCP and rendering</summary>
   <label>Import a scene or run evidence JSON<input id="pi-scene-file" type="file" accept=".json,application/json" data-pi-request aria-describedby="pi-file-hint"></label>

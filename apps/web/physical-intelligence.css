@@ -3,3 +3,19 @@
 .edge-studio{margin-top:16px}.edge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:end}.edge-grid label{display:grid;gap:6px}.edge-grid input,.edge-grid textarea{width:100%;box-sizing:border-box}.edge-studio pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.edge-drop{border:1px dashed #637c9b;border-radius:12px;padding:18px;margin:14px 0}.edge-preview{position:relative;max-width:700px;margin:auto}.edge-preview video{width:100%;max-height:400px;display:block}.edge-preview canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.edge-studio progress{width:100%;margin:12px 0}.edge-studio button{min-height:40px}.edge-studio .error{color:#e07777}
 
 .pi-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.pi-charts figure{margin:0;padding:12px;background:var(--panel,#182435);border-radius:10px}.pi-charts figcaption{font-size:12px}.pi-charts svg{display:block;width:100%;height:auto}
+
+.pi-review{min-width:0;overflow-wrap:anywhere}
+.pi-review h3,.pi-review p{margin-block:6px}
+.pi-review .pi-toolbar{justify-content:space-between}
+.pi-review dl{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));margin-block:16px}
+.pi-review dl>div{border-inline-start:3px solid #38c6d9;padding-inline-start:10px}
+.pi-review dd{margin:4px 0;font-weight:600;font-variant-numeric:tabular-nums}
+.pi-review .pi-table{max-height:20rem;margin-block:1rem;overscroll-behavior:contain}
+.pi-review table{width:100%;border-collapse:collapse}
+.pi-review caption{text-align:start;padding-bottom:8px}
+.pi-review table th,.pi-review table td{font-size:.9rem}
+.pi-review tr+tr{border-top:1px solid currentColor}
+.pi-review table button{min-width:5.6rem;font-variant-numeric:tabular-nums}
+.pi-review summary{overflow-wrap:anywhere}
+.pi-review :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+@media(max-width:480px){.pi-review table th,.pi-review table td{font-size:.82rem;padding:6px 3px}}
