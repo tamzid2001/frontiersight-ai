@@ -36,10 +36,19 @@ def _finite_tree(value):
     elif isinstance(value,(int,float)) and not isinstance(value,bool): finite(value,low=-1e12,high=1e12)
 
 
+def _intervals(scene):
+    """Round only representation noise at an integral endpoint."""
+    quotient=scene['duration_s']/scene['step_s']
+    nearest=round(quotient)
+    if nearest and abs(quotient-nearest)<=4*math.ulp(quotient):
+        return nearest
+    return math.ceil(quotient)
+
+
 def validate_scene(value):
     scene=contract.validate(contract.SCENE,value)
     _finite_tree(scene)
-    steps=math.ceil(scene['duration_s']/scene['step_s'])
+    steps=_intervals(scene)
     count=len(scene['objects'])
     if steps>600 or steps*count*(count-1)//2>50000:
         raise ValueError('3D simulation budget exceeded; shorten horizon or increase step')
@@ -153,7 +162,7 @@ def simulate(value):
     for body in bodies:
         states[body['id']]={'pose':Pose3D(V.read(body['pose']['position_m']),Q.read(body['pose'].get('orientation_wxyz',[1,0,0,0]))),
                             'velocity':V.read(body.get('velocity_mps',[0,0,0])),'acceleration':V()}
-    count=math.ceil(scene['duration_s']/scene['step_s'])
+    count=_intervals(scene)
     for carrier in bodies:
         limit=carrier['physics'].get('max_payload_kg')
         if limit is not None:
@@ -164,7 +173,7 @@ def simulate(value):
                 if ancestor==carrier['id'] and candidate.get('load_bearing_payload'):load+=candidate['physics']['mass_kg']
             if load>limit:constraints.append({'object_id':carrier['id'],'t_s':0.,'code':'payload_capacity','load_kg':load,'limit_kg':limit})
     for index in range(count+1):
-        t=min(index*scene['step_s'],scene['duration_s']);dt=0 if index==0 else t-frames[-1]['t_s']
+        t=scene['duration_s'] if index==count else index*scene['step_s'];dt=0 if index==0 else t-frames[-1]['t_s']
         current={}
         for body in bodies:
             key=body['id'];profile=body['physics'];model=profile['motion_model'];local=states[key]
